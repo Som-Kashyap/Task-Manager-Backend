@@ -1,0 +1,27 @@
+import { ObjectId } from "mongodb";
+import {express,app, client, db, collection} from "./main";
+import {authMiddleware} from "./middleware";
+
+app.get("users/me", authMiddleware, async(req,res) => {
+
+    try{
+    const id = req.params.id;
+    const email = req.body.email;
+
+    if (typeof email !== "string" || !email || typeof id !== "string" || !id ) return res.status(401).json({message: "Field cannot be empty!"});
+
+    const user = await collection.findOne({_id: new ObjectId(id)});
+
+    if (!user) return res.status(404).json({message: "user not found!"});
+
+    return res.status(200).json({user, message:"user fetched!"});
+    }
+
+    catch (err) {
+        console.error(err);
+
+        return res.status(500).json({
+            message: "Internal server error!"
+        });
+    }
+})
