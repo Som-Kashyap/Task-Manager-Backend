@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import {express,app, client, db, collection,bcrypt} from "./main";
+import {express,app, client, db, collection,bcrypt} from "./main.js";
 import { type } from "node:os";
 
 export function passwordHash(password) {
@@ -10,7 +10,7 @@ export function passwordHash(password) {
 
 }
 
-app.patch("/signup", async (req,res) => {
+export async function userSignup(req,res) {
 
     try{
 
@@ -36,4 +36,4 @@ app.patch("/signup", async (req,res) => {
         });
     }
 
-})
+}

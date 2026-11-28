@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import {express,app, client, db, collection,bcrypt} from "./main";
+import {express,app, client, db, collection,bcrypt} from "./main.js";
 
 async function authMiddleware(req, res, next) {
     const header = req.get("Authorization");

@@ -1,8 +1,8 @@
 import { ObjectId } from "mongodb";
-import {express,app, client, db, collection} from "./main";
+import {express,app, client, db, collection} from "./main.js";
 import {authMiddleware} from "./middleware";
 
-app.get("users/me", authMiddleware, async(req,res) => {
+export async function getUser(req,res) {
 
     try{
     const id = req.params.id;
@@ -24,4 +24,4 @@ app.get("users/me", authMiddleware, async(req,res) => {
             message: "Internal server error!"
         });
     }
-})
+}

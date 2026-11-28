@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import {express,app, client, db, collection,bcrypt} from "./main";
+import {express,app, client, db, collection,bcrypt} from "./main.js";
 import { type } from "node:os";
 
 app.patch("/login", async(req,res) => {
