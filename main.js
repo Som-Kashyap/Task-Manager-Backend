@@ -20,5 +20,6 @@ export const client = new MongoClient("mongodb://localhost:27017/");
 
 export const db = client.db("task_manager");
 export const collection = db.collection("task_manager");
+export const refreshTokensCollection = db.collection("refreshTokens");
 
 app.listen(3000);
