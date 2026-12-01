@@ -3,8 +3,10 @@ export const bcrypt = require("bcrypt");
 export const jwt = require("jwt");
 
 import { createTask } from "./create-task";
+import { deleteTask } from "./delete-task.js";
 import { authMiddleware } from "./Middlewares/middleware.js";
 
 const router = express.Router();
 
-router.get("/me",authMiddleware, createTask);
+router.get("/tasks/me",authMiddleware, createTask);
+router.put("/tasks/me", authMiddleware, deleteTask);
