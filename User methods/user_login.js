@@ -3,7 +3,7 @@ import {express,app, client, db, collection,bcrypt, jwt, refreshTokensCollection
 import { type } from "node:os";
 import { tokenHash } from "./hash.js";
 
-app.patch("/login", async(req,res) => {
+export async function userLogin(req,res){
 
     try{
 
@@ -50,4 +50,4 @@ app.patch("/login", async(req,res) => {
         });
     }
 
-})
+}
