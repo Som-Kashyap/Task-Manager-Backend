@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import {express,app, client, db, collection} from "./main.js";
 import {authMiddleware} from "./middleware";
+import { passwordHash } from "./hash.js";
 
 export async function getUser(req,res) {
 
@@ -10,11 +11,15 @@ export async function getUser(req,res) {
 
     if (typeof email !== "string" || !email || typeof id !== "string" || !id ) return res.status(401).json({message: "Field cannot be empty!"});
 
-    const user = await collection.findOne({_id: new ObjectId(id)});
+    const user = await collection.findOne({_id: new ObjectId(id)}, {passwordHash:0});
 
     if (!user) return res.status(404).json({message: "user not found!"});
 
-    return res.status(200).json({user, message:"user fetched!"});
+    return res.status(200).json({ user: {
+                id: user._id.toString(),
+                name: user.name,
+                email: user.email
+            }, message:"user fetched!"});
     }
 
     catch (err) {
