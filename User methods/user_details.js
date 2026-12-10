@@ -1,7 +1,5 @@
 import { ObjectId } from "mongodb";
 import {express,app, client, db, collection} from "./main.js";
-import {authMiddleware} from "./middleware";
-import { passwordHash } from "./hash.js";
 
 export async function getUser(req,res) {
 

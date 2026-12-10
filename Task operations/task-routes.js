@@ -1,6 +1,6 @@
-export const express = import("express");
-export const bcrypt = import("bcrypt");
-export const jwt = import("jwt");
+import express from "express";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 import { createTask } from "./create-task";
 import { deleteTask } from "./delete-task.js";

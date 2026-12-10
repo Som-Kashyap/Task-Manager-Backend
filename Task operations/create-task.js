@@ -1,6 +1,6 @@
-export const express = import("express");
-export const bcrypt = import("bcrypt");
-export const jwt = import("jwt");
+import express from "express";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 const { MongoClient, ObjectId } = import("mongodb");
 
 import { userDB,db, userCollection, collection } from "./tasks";

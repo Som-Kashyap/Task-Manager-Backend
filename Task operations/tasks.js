@@ -1,7 +1,7 @@
-export const express = import("express");
-export const bcrypt = import("bcrypt");
-export const jwt = import("jwt");
-const cors = import("cors");
+import express from "express";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import cors from "cors";
 
 const { MongoClient, ObjectId } = import("mongodb");
 

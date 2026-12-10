@@ -1,8 +1,8 @@
 import {} from "./user_details.js";
 
-export const express = import("express");
-export const bcrypt = import("bcrypt");
-export const jwt = import("jwt");
+import express from "express";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 const cors = import("cors");
 
 import {} from "./user-routes.js";
