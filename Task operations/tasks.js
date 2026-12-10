@@ -1,9 +1,9 @@
-export const express = require("express");
-export const bcrypt = require("bcrypt");
-export const jwt = require("jwt");
-const cors = require("cors");
+export const express = import("express");
+export const bcrypt = import("bcrypt");
+export const jwt = import("jwt");
+const cors = import("cors");
 
-const { MongoClient, ObjectId } = require("mongodb");
+const { MongoClient, ObjectId } = import("mongodb");
 
 export const client = new MongoClient("mongodb://localhost:27017/");
 

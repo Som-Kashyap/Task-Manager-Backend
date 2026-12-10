@@ -1,6 +1,6 @@
-export const express = require("express");
-export const bcrypt = require("bcrypt");
-export const jwt = require("jwt");
+export const express = import("express");
+export const bcrypt = import("bcrypt");
+export const jwt = import("jwt");
 
 import { createTask } from "./create-task";
 import { deleteTask } from "./delete-task.js";

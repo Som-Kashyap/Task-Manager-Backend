@@ -1,4 +1,13 @@
 {
+  "module": {
+  "name": "task-manager-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+},
+
   "dependencies": {
     "bcrypt": "^6.0.0",
     "mongodb": "^7.9.1",

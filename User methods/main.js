@@ -1,11 +1,11 @@
 import {} from "./user_details.js";
 
-export const express = require("express");
-export const bcrypt = require("bcrypt");
-export const jwt = require("jwt");
-const cors = require("cors");
+export const express = import("express");
+export const bcrypt = import("bcrypt");
+export const jwt = import("jwt");
+const cors = import("cors");
 
-const userRoutes = require("./user-routes");
+import {} from "./user-routes.js";
 
 app.use("/user", userRoutes);
 
@@ -14,7 +14,7 @@ export const app = express();
 app.use(express.json());
 app.use(cors());
 
-const { MongoClient, ObjectId } = require("mongodb");
+const { MongoClient, ObjectId } = import("mongodb");
 
 export const client = new MongoClient("mongodb://localhost:27017/");
 

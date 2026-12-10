@@ -1,7 +1,7 @@
-export const express = require("express");
-export const bcrypt = require("bcrypt");
-export const jwt = require("jwt");
-const { MongoClient, ObjectId } = require("mongodb");
+export const express = import("express");
+export const bcrypt = import("bcrypt");
+export const jwt = import("jwt");
+const { MongoClient, ObjectId } = import("mongodb");
 
 import { userDB,db, userCollection, collection } from "./tasks";
 
