@@ -1,4 +1,4 @@
-import {express,app, client, db, collection,bcrypt, jwt, refreshTokensCollection} from "./main.js";
+import {getCollections} from "../config/database.js";
 import { tokenHash } from "./hash.js";
 
 export async function userLogin(req,res){

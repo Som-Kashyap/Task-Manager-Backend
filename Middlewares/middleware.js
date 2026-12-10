@@ -1,7 +1,7 @@
 import { ObjectId } from "mongodb";
-import {express,app, client, db, collection,bcrypt} from "./main.js";
+import {getCollections} from "../config/database.js";
 
-async function authMiddleware(req, res, next) {
+export async function authMiddleware(req, res, next) {
     const header = req.get("Authorization");
 
     if (!header || !header.startsWith("Bearer ")) {

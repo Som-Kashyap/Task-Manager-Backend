@@ -1,4 +1,4 @@
-import {authMiddleware} from "./middleware.js";
+import {authMiddleware} from "../Middlewares/middleware.js";
 import {getUser} from "./user_details.js";
 import {userSignup} from "./register_user.js";
 import { userLogin } from "./user_login.js";

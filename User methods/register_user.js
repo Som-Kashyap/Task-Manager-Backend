@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import {express,app, client, db, collection,bcrypt} from "./main.js";
+import {getCollections} from "../config/database.js";
 import { passwordHash } from "./hash.js";
 
 export async function userSignup(req,res) {
