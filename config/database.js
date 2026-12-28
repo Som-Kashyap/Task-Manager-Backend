@@ -1,31 +1,31 @@
+import "dotenv/config";
 import { MongoClient } from "mongodb";
 
-const client = new MongoClient(process.env.MONGODB_URI);
-
+const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
+const client = new MongoClient(uri);
 let db;
+let connected = false;
 
 export async function connectDB() {
-    try {
-        await client.connect();
-
-        db = client.db("task_manager");
-
-        console.log("MongoDB connected successfully!");
-
-    } catch (err) {
-        console.error("MongoDB connection failed:", err);
-        throw err;
-    }
+  if (connected) return db;
+  await client.connect();
+  db = client.db(process.env.DB_NAME || "task_manager");
+  connected = true;
+  console.log(`MongoDB connected (${db.databaseName})`);
+  return db;
 }
 
 export function getCollections() {
-    if (!db) {
-        throw new Error("Database is not connected yet!");
-    }
+  if (!connected || !db) throw new Error("Database is not connected yet");
+  return {
+    usersCollection: db.collection("users"),
+    tasksCollection: db.collection("tasks"),
+    refreshTokensCollection: db.collection("refreshTokens")
+  };
+}
 
-    return {
-        usersCollection: db.collection("users"),
-        tasksCollection: db.collection("tasks"),
-        refreshTokensCollection: db.collection("refreshTokens")
-    };
+export async function closeDB() {
+  await client.close();
+  connected = false;
+  db = undefined;
 }

@@ -1,29 +1,26 @@
-import express from "express";
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-const { MongoClient, ObjectId } = import("mongodb");
+import { getCollections } from "../config/database.js";
 
-import { userDB,db, userCollection, collection } from "./tasks";
+export async function createTask(req, res) {
 
-export async function createTask(req,res) {
+  try {
+
+    const { title, description = "", status = "todo" } = req.body ?? {};
+
+    if (typeof title !== "string" || !title.trim() || typeof description !== "string" ||
+        !["todo", "in_progress", "done"].includes(status)) {
+      return res.status(400).json({ message: "Title is required; status must be todo, in_progress, or done." });
+    }
+
+    const task = { userId: req.user.id, title: title.trim(), description: description.trim(), status, createdAt: new Date(), updatedAt: new Date() };
+    const { tasksCollection } = getCollections();
+    const result = await tasksCollection.insertOne(task);
     
-    try{
-    const id = req.params.id;
-    const task = req.body.task;
-    const task_status = req.body.task_status;
+    return res.status(201).json({ task: { id: result.insertedId.toString(), ...task } });
 
-    if (typeof task != "string" || !task || typeof task_status != "string" || !task_status) return res.status(401).json("Invalid task!");
-
-    const res = await collection.insertOne({ _id: new ObjectId(id), task_id: new ObjectId(), task: task, task_status: task_status.trim()});
-
-    return res.status(200).json({message: "Task added successfully!", task: res.task});
-    }
-
-     catch (err) {
-        console.error(err);
-
-        return res.status(500).json({
-            message: "Internal server error!"
-        });
-    }
+  } 
+  
+    catch (err) {
+    console.error("Create task error:", err);
+    return res.status(500).json({ message: "Internal server error." });
+  }
 }

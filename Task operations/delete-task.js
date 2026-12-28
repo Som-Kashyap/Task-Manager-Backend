@@ -1,33 +1,25 @@
-import express from "express";
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-const { MongoClient, ObjectId } = import("mongodb");
+import { ObjectId } from "mongodb";
+import { getCollections } from "../config/database.js";
 
-import { type } from "node:os";
-import { userDB,db, userCollection, collection } from "./tasks";
+export async function deleteTask(req, res) {
 
-export async function deleteTask(req,res) {
+  try {
+
+    const { taskId } = req.params;
+
+    if (!ObjectId.isValid(taskId)) return res.status(400).json({ message: "Invalid task ID." });
+
+    const { tasksCollection } = getCollections();
+    const result = await tasksCollection.deleteOne({ _id: new ObjectId(taskId), userId: req.user.id });
+
+    if (!result.deletedCount) return res.status(404).json({ message: "Task not found." });
     
-    try{
-    const id = req.params.id;
-    const task_id = req.params.task_id;
+    return res.status(204).send();
 
-    if (typeof id != "string" || !id || typeof task_id != "string" || !task_id) return res.status(401).json({message: "Invalid input/s!"});
-
-    const exists = await collection.findOne({_id: new ObjectId(id), task_id: new ObjectId(task_id)});
-
-    if (!exists) return res.status(404).json({message: "Task not found!"});
-
-    const res = await collection.deleteOne({_id: new ObjectId(id), task_id: new ObjectId(task_id)});
-
-    return res.status(200).json({message: "Task deleted successfully!"});
-    }
-
-     catch (err) {
-        console.error(err);
-
-        return res.status(500).json({
-            message: "Internal server error!"
-        });
-    }
+  } 
+  
+    catch (err) {
+    console.error("Delete task error:", err);
+    return res.status(500).json({ message: "Internal server error." });
+  }
 }
