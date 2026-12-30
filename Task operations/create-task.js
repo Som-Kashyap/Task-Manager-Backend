@@ -11,7 +11,7 @@ export async function createTask(req, res) {
       return res.status(400).json({ message: "Title is required; status must be todo, in_progress, or done." });
     }
 
-    const task = { userId: req.user.id, title: title.trim(), description: description.trim(), status, createdAt: new Date(), updatedAt: new Date() };
+    const task = { userId: req.user.id, title: title.trim(), description: description.trim(), status, createdAt: new Date(), updatedAt: new Date(), revoked: false };
     const { tasksCollection } = getCollections();
     const result = await tasksCollection.insertOne(task);
     
