@@ -3,8 +3,9 @@ import { getCollections } from "../config/database.js";
 import { verifyPassword, tokenHash } from "./hash.js";
 import { ObjectId } from "mongodb";
 
-export async function regenerateToken(req, res) {
 
+export async function regenerateToken(req, res) {
+    
     try {
         const refreshToken = req.body.refreshToken;
 
@@ -43,7 +44,7 @@ export async function regenerateToken(req, res) {
             _id: new ObjectId(verify.sub)
         });
 
-        if (!user) {
+        if (!user || exists.userId !== user._id.toString()) {
             return res.status(401).json({
                 message: "Invalid refresh session!"
             });
@@ -55,6 +56,52 @@ export async function regenerateToken(req, res) {
             });
         }
 
+        const claims = {
+            sub: user._id.toString(),
+            tokenVersion: user.tokenVersion ?? 0
+        };
+
+        const newAccessToken = jwt.sign(
+            { ...claims, type: "access" },
+            process.env.JWT_SECRET,
+            { expiresIn: "15m" }
+        );
+
+        const newRefreshToken = jwt.sign(
+            { ...claims, type: "refresh" },
+            process.env.JWT_REFRESH_SECRET,
+            { expiresIn: "7d" }
+        );
+
+        const newRefreshTokenHash = tokenHash(newRefreshToken);
+
+        const markRevoked = await refreshTokensCollection.updateOne(
+            { _id: exists._id, revoked: false },
+            { $set: { revoked: true } }
+        );
+
+        if (markRevoked.modifiedCount === 0) {
+            return res.status(401).json({
+                message: "Refresh token already used or revoked!"
+            });
+        }
+
+        await refreshTokensCollection.insertOne({
+            userId: user._id.toString(),
+            refreshTokenHash: newRefreshTokenHash,
+            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            createdAt: new Date(),
+            revoked: false
+        });
+
+        return res.status(200).json({
+            message: "Tokens successfully regenerated!",
+            userId: user._id.toString(),
+            name: user.name,
+            email: user.email,
+            accessToken: newAccessToken,
+            refreshToken: newRefreshToken
+        });
 
     } catch (err) {
         console.error("Token regeneration error:", err);
