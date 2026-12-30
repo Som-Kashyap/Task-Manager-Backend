@@ -23,6 +23,7 @@ export async function userSignup(req, res) {
       ...(age !== undefined ? { age: Number(age) } : {}),
       tokenVersion: 0,
       createdAt: new Date()
+      
     };
 
     const result = await usersCollection.insertOne(user);

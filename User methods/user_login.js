@@ -24,7 +24,7 @@ export async function userLogin(req, res) {
     const claims = { sub: user._id.toString(), tokenVersion: user.tokenVersion ?? 0 };
     const accessToken = jwt.sign({ ...claims, type: "access" }, secret, { expiresIn: "15m" });
     const refreshToken = jwt.sign({ ...claims, type: "refresh" }, refreshSecret, { expiresIn: "7d" });
-    await refreshTokensCollection.insertOne({ userId: user._id, tokenHash: tokenHash(refreshToken), expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), createdAt: new Date() });
+    await refreshTokensCollection.insertOne({ userId: user._id, tokenHash: tokenHash(refreshToken), expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), createdAt: new Date(), revoked: false });
 
     return res.status(200).json({ message: "Login successful.", user: { id: user._id.toString(), name: user.name, email: user.email }, accessToken, refreshToken });
   } 
