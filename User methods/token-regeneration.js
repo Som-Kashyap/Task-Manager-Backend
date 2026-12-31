@@ -3,9 +3,8 @@ import { getCollections } from "../config/database.js";
 import { verifyPassword, tokenHash } from "./hash.js";
 import { ObjectId } from "mongodb";
 
-
 export async function regenerateToken(req, res) {
-    
+
     try {
         const refreshToken = req.body.refreshToken;
 
@@ -15,33 +14,41 @@ export async function regenerateToken(req, res) {
             });
         }
 
-        const verify = jwt.verify(
+        const decoded = jwt.verify(
             refreshToken,
             process.env.JWT_REFRESH_SECRET
         );
 
-        if (verify.type !== "refresh") {
+        if (
+            decoded.type !== "refresh" ||
+            !ObjectId.isValid(decoded.sub)
+        ) {
             return res.status(401).json({
                 message: "Invalid refresh token!"
             });
         }
 
-        const refreshTokenHash = tokenHash(refreshToken);
+        const { refreshTokensCollection, usersCollection } =
+            getCollections();
 
-        const { refreshTokensCollection, usersCollection } = getCollections();
+        const hashedToken = tokenHash(refreshToken);
 
         const exists = await refreshTokensCollection.findOne({
-            refreshTokenHash
+            tokenHash: hashedToken
         });
 
-        if (!exists || exists.revoked || exists.expiresAt <= new Date()) {
+        if (
+            !exists ||
+            exists.revoked ||
+            exists.expiresAt <= new Date()
+        ) {
             return res.status(401).json({
                 message: "Invalid refresh session!"
             });
         }
 
         const user = await usersCollection.findOne({
-            _id: new ObjectId(verify.sub)
+            _id: new ObjectId(decoded.sub)
         });
 
         if (!user || exists.userId !== user._id.toString()) {
@@ -50,7 +57,10 @@ export async function regenerateToken(req, res) {
             });
         }
 
-        if ((user.tokenVersion ?? 0) !== (verify.tokenVersion ?? 0)) {
+        if (
+            (user.tokenVersion ?? 0) !==
+            (decoded.tokenVersion ?? 0)
+        ) {
             return res.status(401).json({
                 message: "Invalid refresh session!"
             });
@@ -73,11 +83,15 @@ export async function regenerateToken(req, res) {
             { expiresIn: "7d" }
         );
 
-        const newRefreshTokenHash = tokenHash(newRefreshToken);
-
+        // Revoke the old session exactly once
         const markRevoked = await refreshTokensCollection.updateOne(
-            { _id: exists._id, revoked: false },
-            { $set: { revoked: true } }
+            {
+                _id: exists._id,
+                revoked: false
+            },
+            {
+                $set: { revoked: true }
+            }
         );
 
         if (markRevoked.modifiedCount === 0) {
@@ -88,8 +102,10 @@ export async function regenerateToken(req, res) {
 
         await refreshTokensCollection.insertOne({
             userId: user._id.toString(),
-            refreshTokenHash: newRefreshTokenHash,
-            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            tokenHash: tokenHash(newRefreshToken),
+            expiresAt: new Date(
+                Date.now() + 7 * 24 * 60 * 60 * 1000
+            ),
             createdAt: new Date(),
             revoked: false
         });
@@ -121,3 +137,4 @@ export async function regenerateToken(req, res) {
         });
     }
 }
+
