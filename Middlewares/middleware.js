@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getCollections } from "../config/database.js";
 
 export async function authMiddleware(req, res, next) {
+
   const header = req.get("Authorization");
   if (!header?.startsWith("Bearer ")) return res.status(401).json({ message: "Bearer token required." });
 
@@ -18,13 +19,19 @@ export async function authMiddleware(req, res, next) {
 
   try {
     const { usersCollection } = getCollections();
+
     const user = await usersCollection.findOne({ _id: new ObjectId(decoded.sub) });
+
     if (!user || (user.tokenVersion ?? 0) !== (decoded.tokenVersion ?? 0)) {
       return res.status(401).json({ message: "Token is no longer valid." });
     }
+
     req.user = { id: user._id.toString(), name: user.name, email: user.email };
+    
     return next();
-  } catch (err) {
+
+  } 
+    catch (err) {
     console.error("Auth middleware error:", err);
     return res.status(500).json({ message: "Internal server error." });
   }

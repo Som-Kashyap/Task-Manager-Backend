@@ -9,5 +9,5 @@ const router = express.Router();
 router.post("/signup", userSignup);
 router.post("/login", userLogin);
 router.get("/me", authMiddleware, getUser);
-router.post("/regeneration", regenerateToken);
+router.post("/refresh", regenerateToken);
 export default router;
