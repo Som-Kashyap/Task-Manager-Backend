@@ -51,11 +51,11 @@ export async function regenerateToken(req, res) {
             _id: new ObjectId(decoded.sub)
         });
 
-        if (!user || exists.userId !== user._id.toString()) {
-            return res.status(401).json({
-                message: "Invalid refresh session!"
-            });
-        }
+        if (!user || exists.userId.toString() !== user._id.toString()) {
+    return res.status(401).json({
+        message: "Invalid refresh session!"
+    });
+}
 
         if (
             (user.tokenVersion ?? 0) !==
