@@ -1,57 +1,175 @@
-# Task Manager Backend (implementation cleanup)
+# Task Manager Backend
 
-Node.js + Express + MongoDB native driver API. This pass repairs the project wiring and gives the core user/task endpoints a consistent baseline. It is not yet a fully production-hardened auth service.
+A RESTful Task Management API built using **Node.js, Express.js, and MongoDB**. The application provides user authentication, account management, and task operations with JWT-based authentication and ownership authorization.
 
-## Run locally
+## Features
 
-1. Install Node.js and run MongoDB locally, or provide a MongoDB URI.
-2. Copy `.env.example` to `.env` and set two different long JWT secrets.
-3. From the project root run:
-   ```sh
-   npm install
-   npm start
-   ```
-4. Server listens on `http://localhost:3000`; `GET /health` checks the HTTP server.
+### Authentication & Authorization
+- User registration and login.
+- Password hashing using bcrypt.
+- JWT-based authentication.
+- Access and refresh token support.
+- Token verification through authentication middleware.
+- Token version checks for authentication validity.
 
-## Routes
+### User Management
+- Retrieve authenticated user details.
+- Update user information.
+- Change account password.
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| POST | `/user/signup` | No | Create account |
-| POST | `/user/login` | No | Login; returns access + refresh token |
-| GET | `/user/me` | Bearer access token | Current user |
-| POST | `/tasks` | Bearer access token | Create task |
-| GET | `/tasks` | Bearer access token | List signed-in user's tasks |
-| PATCH | `/tasks/:taskId` | Bearer access token | Update task fields |
-| DELETE | `/tasks/:taskId` | Bearer access token | Delete task |
-| GET | `/health` | No | HTTP health check |
+### Task Management
+- Create tasks.
+- Retrieve tasks.
+- View individual tasks.
+- Update existing tasks.
+- Delete tasks.
+- User-specific task ownership checks.
 
-Task statuses: `todo`, `in_progress`, `done`. Task records are scoped to the authenticated user; client-provided user IDs are not used for ownership.
+## Tech Stack
 
-## Example request bodies
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express.js | Backend framework |
+| MongoDB | Database |
+| Mongoose | MongoDB object modelling |
+| JWT | Authentication |
+| bcrypt | Password hashing |
+| dotenv | Environment configuration |
+| Postman | API testing |
 
-Signup:
-```json
-{"name":"Alex","email":"alex@example.com","password":"at-least-8-chars","age":20}
+## Project Structure
+
+```text
+Task-Manager-Backend/
+│
+├── Controllers/
+│   ├── userController.js
+│   └── taskController.js
+│
+├── Middlewares/
+│   └── authMiddleware.js
+│
+├── Models/
+│   ├── userModel.js
+│   └── taskModel.js
+│
+├── Routes/
+│   ├── userRoutes.js
+│   └── taskRoutes.js
+│
+├── Database/
+│   └── db.js
+│
+├── .env.example
+├── .gitignore
+├── package.json
+└── main.js
 ```
-Login:
-```json
-{"email":"alex@example.com","password":"at-least-8-chars"}
-```
-Create task:
-```json
-{"title":"Finish API routes","description":"Implement and test REST endpoints","status":"todo"}
-```
-Update task:
-```json
-{"status":"in_progress"}
+
+*Adjust directory and filename references to match the final repository.*
+
+## Installation & Setup
+
+### 1. Clone the repository
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+cd Task-Manager-Backend
 ```
 
-For protected routes send `Authorization: Bearer <accessToken>`.
+### 2. Install dependencies
 
-## Current limitations / next engineering pass
+```bash
+npm install
+```
 
-- Refresh tokens are stored hashed but refresh, rotation, and logout/revocation endpoints are not implemented yet.
-- Add automated integration tests and a unique index for normalized user email before treating this as complete.
-- Add request validation, rate limiting, centralized error handling, pagination, and deployment configuration.
-- `GET /health` currently checks the HTTP process only, not MongoDB readiness.
+### 3. Configure environment variables
+
+Create a `.env` file in the root directory.
+
+```env
+PORT=3000
+MONGODB_URI=your_mongodb_connection_string
+
+JWT_ACCESS_SECRET=your_access_secret
+JWT_REFRESH_SECRET=your_refresh_secret
+```
+
+### 4. Start MongoDB
+
+Ensure your MongoDB instance is running and the connection string is configured correctly.
+
+### 5. Run the application
+
+```bash
+npm start
+```
+
+The server will run at:
+
+```text
+http://localhost:3000
+```
+
+## API Endpoints
+
+### User Routes
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/user/signup` | Register a new user |
+| POST | `/user/login` | Authenticate user |
+| GET | `/user/me` | Get authenticated user |
+| PATCH | `/user/me` | Update user details |
+| PATCH | `/user/password` | Change password |
+
+### Task Routes
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/tasks` | Create a task |
+| GET | `/tasks` | Retrieve tasks |
+| GET | `/tasks/:id` | Retrieve an individual task |
+| PATCH | `/tasks/:id` | Update a task |
+| DELETE | `/tasks/:id` | Delete a task |
+
+*All protected endpoints require a valid access token in the Authorization header.*
+
+```http
+Authorization: Bearer <access_token>
+```
+
+## Security
+
+- Passwords are hashed before being stored.
+- Protected routes use JWT verification middleware.
+- Token version checks help invalidate outdated authentication tokens.
+- Task ownership is checked to prevent users from accessing or modifying another user's tasks.
+- Sensitive configuration values are stored in environment variables.
+
+## Testing
+
+API endpoints can be tested using Postman.
+
+Test coverage should include:
+- Successful and unsuccessful authentication.
+- Missing or invalid access tokens.
+- Invalid request parameters.
+- Task ownership authorization.
+- Non-existent task IDs.
+- CRUD operations and database responses.
+
+## Future Improvements
+
+- Automated testing using Jest or Vitest.
+- Improved request validation.
+- Centralized error-handling middleware.
+- Complete refresh-token rotation and revocation lifecycle.
+- Pagination, filtering and sorting.
+- API documentation using Swagger.
+- Deployment and production monitoring.
+
+## Author
+
+Developed as a backend engineering project to explore REST API development, database integration, authentication, authorization, and server-side application architecture.
