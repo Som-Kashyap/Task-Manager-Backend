@@ -1,7 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getCollections } from "../config/database.js";
-import { passwordHash, tokenHash, verifyPassword } from "./hash.js";
-import jwt from "jsonwebtoken";
+import { passwordHash, verifyPassword } from "./hash.js";
 
 
 export async function updatePassword(req, res) {
@@ -65,7 +64,7 @@ export async function updatePassword(req, res) {
 
         await refreshTokensCollection.updateMany(
             {
-                userId: user._id,
+                userId: user._id.toString(),
                 revoked: false
             },
             {
