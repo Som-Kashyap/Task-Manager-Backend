@@ -17,6 +17,16 @@ export async function connectDB() {
     { unique: true }
 );
 
+  await db.collection("tasks").createIndex({
+    userId: 1,
+    createdAt: -1
+});
+
+  await db.collection("refreshTokens").createIndex(
+    { tokenHash: 1 },
+    { unique: true }
+);
+
   console.log(`MongoDB connected (${db.databaseName})`);
   return db;
 }
