@@ -25,10 +25,15 @@ export async function viewtask(req, res) {
             });
         }
 
-        return res.status(200).json({
-            message: "Task fetched!",
-            result
-        });
+        const { _id, ...taskData } = result;
+
+    return res.status(200).json({
+    message: "Task found successfully!",
+    result: {
+        id: _id.toString(),
+        ...taskData
+    }
+});
 
     } catch (err) {
         console.error(err);
