@@ -11,6 +11,12 @@ export async function connectDB() {
   await client.connect();
   db = client.db(process.env.DB_NAME || "task_manager");
   connected = true;
+
+  await db.collection("users").createIndex(
+    { email: 1 },
+    { unique: true }
+);
+
   console.log(`MongoDB connected (${db.databaseName})`);
   return db;
 }
